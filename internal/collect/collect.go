@@ -1,5 +1,5 @@
 // Package collect defines the Collector contract every rbstat stat group
-// implements, plus shared /proc parsing helpers.
+// implements, plus platform-specific system readers and shared /proc parsing helpers.
 package collect
 
 import "time"
@@ -43,7 +43,7 @@ type Collector interface {
 	// order of magnitude"; a non-zero value colors by int(value/step) and also
 	// disables the reserved unit character (mirrors pcp-dstat's colorstep).
 	ColorStep() float64
-	// Collect reads /proc for this tick and returns one float64 per Field.
+	// Collect reads system statistics for this tick and returns one float64 per Field.
 	Collect(now time.Time) ([]float64, error)
 }
 

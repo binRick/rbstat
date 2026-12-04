@@ -1,6 +1,6 @@
 # rbstat — Implementation Specification
 
-**Module:** `github.com/binRick/rbstat` · **Target:** Linux-only, Go 1.22+, x86_64 · **Status:** original design spec
+**Module:** `github.com/binRick/rbstat` · **Target:** Linux and macOS, Go 1.22+ · **Status:** original design spec
 
 > **Post-implementation deltas** (the shipped code, verified against pcp-dstat
 > 7.1.5 on a live host, refines a few details below):
@@ -13,8 +13,10 @@
 > - **`str.center`** padding puts the extra dash on the **left**, and the number
 >   formatter is integer-only for `b`/`d`/`p` types (only `f` adds decimals) —
 >   both matching pcp-dstat exactly.
-> - The binary compiles on non-Linux (build-tagged `isatty`/`termRows`); `/proc`
->   reads simply error at runtime off Linux.
+> - macOS now has native Mach/sysctl/IOKit collectors and terminal ioctls.
+>   Builds on macOS require cgo and Xcode Command Line Tools; see README for
+>   platform-specific metric semantics. The original Linux design below is
+>   retained as historical context.
 
 ---
 

@@ -1,8 +1,9 @@
 # rbstat
 
 A Go clone of the classic Linux [`dstat`](http://dag.wieers.com/home-made/dstat/)
-resource-utilization CLI. It samples `/proc` at a fixed interval, diffs the
-counters, and prints colorized, dash-padded, fixed-width columns that line up
+resource-utilization CLI for **Linux and macOS**. It samples system counters
+at a fixed interval, diffs the counters, and prints colorized, dash-padded,
+fixed-width columns that line up
 with — and are colored like — real `dstat`.
 
 ![rbstat — live resource monitor](docs/rbstat.gif)
@@ -14,7 +15,8 @@ usr sys idl wai stl| read  writ| recv  send|  in   out | int   csw
   1   1  98   0   0|   0     0 | 132B  674B|   0     0 |1331  2129
 ```
 
-Single static binary, **Linux only**, no external dependencies (stdlib only).
+Single binary, no third-party Go dependencies. Linux builds are static; macOS
+builds use the system Mach, IOKit, and CoreFoundation APIs through cgo.
 
 ## Install
 
@@ -43,8 +45,17 @@ chmod +x rbstat && ./rbstat
 go build -o rbstat .
 ```
 
-Requires Go 1.22+. The program reads `/proc`, so it runs on Linux; it
-cross-compiles from any host with `GOOS=linux`. Release artifacts are built
+Requires Go 1.22+. On macOS, install the Xcode Command Line Tools
+(`xcode-select --install`) and build with cgo enabled (the default on a Mac):
+
+```sh
+CGO_ENABLED=1 go build -o rbstat .
+./rbstat -cdnml 1 5
+```
+
+Linux reads `/proc` and cross-compiles from any host with
+`CGO_ENABLED=0 GOOS=linux`. The prebuilt release assets listed above are Linux
+binaries; build from source for macOS. Linux release artifacts are built
 with `scripts/build-rpms.sh` (el9/el10 RPMs via containers) and static
 `CGO_ENABLED=0` cross-compiles for the arches above.
 
@@ -91,6 +102,26 @@ load):
 | `--version`   | print the version |
 | `-h`, `--help`| show help |
 
+## macOS metrics
+
+All stat flags retain the same column layout. CPU counters come from Mach;
+memory, swap, paging, load, and uptime use Mach/sysctl; disk throughput and IOPS
+use IOKit; network bytes use 64-bit routing-interface counters (excluding
+loopback). Collection needs no root privileges or external commands. Terminal
+colors and repeated headers work on macOS too.
+
+Some metrics differ from Linux:
+
+- CPU `wai` and `stl` are zero because macOS does not report those CPU states.
+- System `int` and `csw` (`-y`, also in the default view) are blank because
+  macOS has no public equivalent for these system-wide counters.
+- Memory `free` is Mach free memory, `cach` is file-backed pages, and `used`
+  is total minus free and cache (including wired and compressed memory).
+  `buf` is zero; macOS does not provide a separate Linux-style buffer gauge.
+- Paging reports swap pages in/out per second, using the native page size.
+- Disk totals aggregate IOBlockStorageDriver devices rather than Linux whole
+  disk names. Network totals can include virtual interfaces and tunnel traffic.
+
 ## Fidelity to dstat
 
 rbstat is matched column-for-column against the `dstat` (pcp-dstat 7.1.5)
@@ -114,7 +145,7 @@ main.go        wire CLI -> engine
 cli.go         argument parser (clustered short flags, [delay [count]])
 engine.go      sample loop, since-boot priming, tty detection, signals
 internal/
-  collect/     Collector interface, RateBase counter-diffing, /proc parsing
+  collect/     Collector interface, rate diffing, Linux /proc and macOS APIs
   collectors/  one file per stat group (cpu, disk, net, page, sys, ...)
   format/      str.center dash padding + dchg/fchg number fitting
   color/       ANSI theme and the value-coloring rule
@@ -133,17 +164,18 @@ values. See [`SPEC.md`](SPEC.md) for the full design.
 
 | Language | Files | Lines | Blanks | Comments | Code | Complexity |
 |---|---|---|---|---|---|---|
-| Go | 29 | 1,838 | 210 | 180 | 1,448 | 288 |
-| Markdown | 3 | 677 | 152 | 0 | 525 | 0 |
+| Go | 34 | 2,178 | 238 | 308 | 1,632 | 345 |
+| Markdown | 3 | 715 | 159 | 0 | 556 | 0 |
 | Shell | 2 | 74 | 9 | 19 | 46 | 10 |
-| **Total** | **34** | **2,589** | **371** | **199** | **2,019** | **298** |
+| JSON | 1 | 7 | 0 | 0 | 7 | 0 |
+| **Total** | **40** | **2,974** | **406** | **327** | **2,241** | **355** |
 
-- **Estimated Cost to Develop (organic):** $56,492
-- **Estimated Schedule Effort (organic):** 4.61 months
-- **Estimated People Required (organic):** 1.09
-- **Processed:** 91,176 bytes (0.091 megabytes)
+- **Estimated Cost to Develop (organic):** $63,031
+- **Estimated Schedule Effort (organic):** 4.81 months
+- **Estimated People Required (organic):** 1.16
+- **Processed:** 103,265 bytes (0.103 megabytes)
 
-*Generated with [scc](https://github.com/boyter/scc) on 2026-06-18*
+*Generated with [scc](https://github.com/boyter/scc) on 2026-12-04*
 <!-- scc-end -->
 
 ## License

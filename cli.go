@@ -195,7 +195,7 @@ func isNumber(s string) bool {
 func printHelp() {
 	fmt.Print(`Usage: rbstat [-cdngymslrt] [options] [delay [count]]
 
-A Go clone of the classic Linux dstat resource monitor.
+A Go clone of the classic dstat resource monitor for Linux and macOS.
 
 Stat flags (default: -cdngy):
   -c, --cpu     CPU usage (usr/sys/idl/wai/stl)

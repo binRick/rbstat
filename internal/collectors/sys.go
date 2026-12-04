@@ -22,7 +22,7 @@ func (s *sys) Width() int            { return 5 }
 func (s *sys) ColorStep() float64    { return 0 }
 
 func (s *sys) Collect(now time.Time) ([]float64, error) {
-	st, err := collect.ReadStat()
+	st, err := collect.ReadSystemStat()
 	if err != nil {
 		return nil, err
 	}

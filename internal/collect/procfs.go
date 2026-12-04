@@ -72,15 +72,6 @@ func ParseStat(data []byte) Stat {
 	return s
 }
 
-// ReadStat returns the cached /proc/stat for this tick.
-func ReadStat() (Stat, error) {
-	d, err := readProc("/proc/stat")
-	if err != nil {
-		return Stat{}, err
-	}
-	return ParseStat(d), nil
-}
-
 // --- /proc/diskstats -----------------------------------------------------
 
 // DiskTotals aggregates cumulative counters across whole disks.
@@ -136,15 +127,6 @@ func ParseDiskstats(data []byte) DiskTotals {
 	return t
 }
 
-// ReadDiskstats returns the cached /proc/diskstats for this tick.
-func ReadDiskstats() (DiskTotals, error) {
-	d, err := readProc("/proc/diskstats")
-	if err != nil {
-		return DiskTotals{}, err
-	}
-	return ParseDiskstats(d), nil
-}
-
 // SectorsToBytes converts a sector count to bytes.
 func SectorsToBytes(sectors uint64) uint64 { return sectors * sectorSize }
 
@@ -186,15 +168,6 @@ func ParseNetDev(data []byte) NetTotals {
 	return t
 }
 
-// ReadNetDev returns the cached /proc/net/dev for this tick.
-func ReadNetDev() (NetTotals, error) {
-	d, err := readProc("/proc/net/dev")
-	if err != nil {
-		return NetTotals{}, err
-	}
-	return ParseNetDev(d), nil
-}
-
 // --- key/value files (/proc/meminfo, /proc/vmstat) -----------------------
 
 // ParseKV parses "key: value" / "key value" files into a map. Trailing units
@@ -214,24 +187,6 @@ func ParseKV(data []byte) map[string]uint64 {
 	return m
 }
 
-// ReadMeminfo returns the cached /proc/meminfo (values in kB) for this tick.
-func ReadMeminfo() (map[string]uint64, error) {
-	d, err := readProc("/proc/meminfo")
-	if err != nil {
-		return nil, err
-	}
-	return ParseKV(d), nil
-}
-
-// ReadVmstat returns the cached /proc/vmstat for this tick.
-func ReadVmstat() (map[string]uint64, error) {
-	d, err := readProc("/proc/vmstat")
-	if err != nil {
-		return nil, err
-	}
-	return ParseKV(d), nil
-}
-
 // --- /proc/loadavg, /proc/uptime ----------------------------------------
 
 // ParseLoadavg parses the 1/5/15-minute load averages.
@@ -242,27 +197,4 @@ func ParseLoadavg(data []byte) [3]float64 {
 		l[i], _ = strconv.ParseFloat(f[i], 64)
 	}
 	return l
-}
-
-// ReadLoadavg returns the current load averages.
-func ReadLoadavg() ([3]float64, error) {
-	d, err := readProc("/proc/loadavg")
-	if err != nil {
-		return [3]float64{}, err
-	}
-	return ParseLoadavg(d), nil
-}
-
-// ReadUptime returns the system uptime in seconds.
-func ReadUptime() (float64, error) {
-	d, err := os.ReadFile("/proc/uptime")
-	if err != nil {
-		return 0, err
-	}
-	f := strings.Fields(string(d))
-	if len(f) == 0 {
-		return 0, nil
-	}
-	v, _ := strconv.ParseFloat(f[0], 64)
-	return v, nil
 }

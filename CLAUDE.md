@@ -1,21 +1,25 @@
 # rbstat — agent guide
 
 rbstat is a Go clone of the classic Linux `dstat` resource monitor. It reads
-`/proc`, diffs counters, and prints colorized aligned columns matched against
-pcp-dstat. See `README.md` for usage and `SPEC.md` for the full design.
+Linux `/proc` or native macOS APIs, diffs counters, and prints colorized aligned
+columns matched against pcp-dstat. See `README.md` for usage and `SPEC.md` for the full design.
 
 ## Building and testing
 
-The program is **Linux-only** (it reads `/proc` and uses Linux ioctls). The
-development host is macOS, so the loop is: cross-compile locally for a fast
-compile check, sync to the Linux test host `tea`, then build and run there
-against real `/proc`.
+The program supports Linux and macOS. On macOS, native collectors use cgo
+with Mach, sysctl, IOKit and CoreFoundation; Xcode Command Line Tools are
+required. No third-party Go modules are needed.
 
-- Fast local compile check: `GOOS=linux GOARCH=amd64 go build -o /tmp/x .`
-- Unit tests run anywhere (parsers/formatter take `[]byte`, render has a
-  non-linux `termRows` stub): `go test ./internal/...`
-- Full loop on tea: `scripts/mia.sh [args]` (rsyncs, builds, runs on tea).
+- Native macOS build: `CGO_ENABLED=1 go build -o rbstat .`
+- Native tests (including real macOS API checks): `go test ./...`
+- Linux cross-compile: `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /tmp/x .`
+- Linux runtime checks: `scripts/mia.sh [args]` (syncs, builds, runs on tea).
   `BUILD_ONLY=1 scripts/mia.sh` to just compile.
+
+Keep Linux parsers in `internal/collect/procfs.go`, `/proc` readers in
+`read_other.go`, and macOS readers in `read_darwin.go`. macOS does not expose
+CPU wait/steal states (shown as zero) or public system interrupt/context-switch
+counters (shown as blanks). See README for memory semantics.
 
 ## The reference: pcp-dstat on tea
 
@@ -44,7 +48,7 @@ Capture README/demo screenshots with **rbterm** — full guide for agents:
 (`tools/rbterm-shot.py`, runs headless so it never shows on screen or eats
 keystrokes). The README image (`docs/rbstat-demo.png`) was made this way.
 
-rbstat is Linux-only, so use the **cross-host recipe**: run the real binary
+For Linux screenshots, use the **cross-host recipe**: run the real binary
 on a Linux host under `script` (so it colorizes), pull the bytes, then render
 them through rbterm:
 
