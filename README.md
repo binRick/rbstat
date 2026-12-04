@@ -113,7 +113,7 @@ colors and repeated headers work on macOS too.
 Some metrics differ from Linux:
 
 - CPU `wai` and `stl` are zero because macOS does not report those CPU states.
-- System `int` and `csw` (`-y`, also in the default view) are blank because
+- System `int` and `csw` (`-y`, also in the default view) show `n/a` because
   macOS has no public equivalent for these system-wide counters.
 - Memory `free` is Mach free memory, `cach` is file-backed pages, and `used`
   is total minus free and cache (including wired and compressed memory).
@@ -164,16 +164,16 @@ values. See [`SPEC.md`](SPEC.md) for the full design.
 
 | Language | Files | Lines | Blanks | Comments | Code | Complexity |
 |---|---|---|---|---|---|---|
-| Go | 34 | 2,178 | 238 | 308 | 1,632 | 345 |
+| Go | 34 | 2,179 | 238 | 309 | 1,632 | 345 |
 | Markdown | 3 | 715 | 159 | 0 | 556 | 0 |
 | Shell | 2 | 74 | 9 | 19 | 46 | 10 |
 | JSON | 1 | 7 | 0 | 0 | 7 | 0 |
-| **Total** | **40** | **2,974** | **406** | **327** | **2,241** | **355** |
+| **Total** | **40** | **2,975** | **406** | **328** | **2,241** | **355** |
 
 - **Estimated Cost to Develop (organic):** $63,031
 - **Estimated Schedule Effort (organic):** 4.81 months
 - **Estimated People Required (organic):** 1.16
-- **Processed:** 103,265 bytes (0.103 megabytes)
+- **Processed:** 103,312 bytes (0.103 megabytes)
 
 *Generated with [scc](https://github.com/boyter/scc) on 2026-12-04*
 <!-- scc-end -->

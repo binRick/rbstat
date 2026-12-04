@@ -116,17 +116,18 @@ func cell(c collect.Collector, v float64) string {
 	w := c.Width()
 	typ := c.Type()
 
+	// A failed or unsupported collector has no value. Keep its status visible
+	// while preserving the column width.
+	if math.IsNaN(v) {
+		return rjust("n/a", w)
+	}
+
 	if typ == collect.Str {
 		s := time.Unix(int64(v), 0).Format(timeLayout)
 		if len(s) > w {
 			s = s[:w]
 		}
 		return color.TimeText() + s + strings.Repeat(" ", w-len(s))
-	}
-
-	// Missing value (e.g. collector error): blank the full-width column.
-	if math.IsNaN(v) {
-		return strings.Repeat(" ", w)
 	}
 
 	// showunit reserves one character for the unit suffix, only when coloring

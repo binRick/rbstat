@@ -47,7 +47,7 @@ func run(cfg *config) error {
 		for j, c := range cfg.cols {
 			v, err := c.Collect(now)
 			if err != nil {
-				v = nil // render blanks a missing column
+				v = nil // render marks unavailable readings as n/a
 			}
 			values[j] = v
 		}
