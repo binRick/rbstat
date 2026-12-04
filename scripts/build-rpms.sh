@@ -3,10 +3,10 @@
 # Rocky Linux containers (so it runs anywhere docker is available). Produces
 # x86_64 and aarch64 RPMs for each EL release into ./dist.
 #
-#   scripts/build-rpms.sh [VERSION]   (default VERSION=0.1.0)
+#   scripts/build-rpms.sh [VERSION]   (default VERSION=0.2.0)
 set -euo pipefail
 
-VER="${1:-0.1.0}"
+VER="${1:-0.2.0}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="$ROOT/dist"
 SPEC="$ROOT/packaging/rbstat.spec"

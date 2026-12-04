@@ -22,18 +22,34 @@ builds use the system Mach, IOKit, and CoreFoundation APIs through cgo.
 
 Prebuilt artifacts are attached to each [GitHub release](https://github.com/binRick/rbstat/releases).
 
+**Homebrew (macOS and Linux):**
+
+```sh
+brew install binrick/tap/rbstat
+rbstat -cdnml 1 5
+```
+
+**macOS binary (macOS 12+, Apple Silicon or Intel):**
+
+```sh
+# Apple Silicon; use darwin-amd64 for an Intel Mac
+curl -L -o rbstat https://github.com/binRick/rbstat/releases/download/v0.2.0/rbstat-0.2.0-darwin-arm64
+chmod +x rbstat
+./rbstat 1 5
+```
+
 **RPM (RHEL/CentOS/Rocky/Alma 9 & 10):**
 
 ```sh
 # el10, x86_64 (use the el9 / aarch64 asset to match your system)
-sudo rpm -Uvh https://github.com/binRick/rbstat/releases/latest/download/rbstat-0.1.0-1.el10.x86_64.rpm
+sudo rpm -Uvh https://github.com/binRick/rbstat/releases/latest/download/rbstat-0.2.0-1.el10.x86_64.rpm
 ```
 
 **Static binary (no dependencies):** download the asset matching your arch
 (`amd64`, `arm64`, `386`, `arm`, `ppc64le`, `s390x`, `riscv64`), e.g.
 
 ```sh
-curl -L -o rbstat https://github.com/binRick/rbstat/releases/latest/download/rbstat-0.1.0-linux-amd64
+curl -L -o rbstat https://github.com/binRick/rbstat/releases/latest/download/rbstat-0.2.0-linux-amd64
 chmod +x rbstat && ./rbstat
 ```
 
@@ -54,10 +70,11 @@ CGO_ENABLED=1 go build -o rbstat .
 ```
 
 Linux reads `/proc` and cross-compiles from any host with
-`CGO_ENABLED=0 GOOS=linux`. The prebuilt release assets listed above are Linux
-binaries; build from source for macOS. Linux release artifacts are built
-with `scripts/build-rpms.sh` (el9/el10 RPMs via containers) and static
-`CGO_ENABLED=0` cross-compiles for the arches above.
+`CGO_ENABLED=0 GOOS=linux`. Prebuilt macOS binaries support Apple Silicon
+and Intel and require macOS 12 or later. Build binaries with
+`scripts/build-binaries.sh [VERSION] [darwin|linux]`; macOS builds require a
+Mac. Build Linux RPMs with `scripts/build-rpms.sh [VERSION]` (el9/el10 via
+containers), after building the Linux binaries.
 
 ## Usage
 
@@ -90,6 +107,10 @@ every second five times. Selecting a different set — `rbstat -cml` (cpu, memor
 load):
 
 ![rbstat -cml — cpu, memory and load columns](docs/rbstat-mem.png)
+
+Network activity:
+
+![rbstat network activity](docs/rbstat-net-demo.gif)
 
 ### Options
 
@@ -166,15 +187,15 @@ values. See [`SPEC.md`](SPEC.md) for the full design.
 | Language | Files | Lines | Blanks | Comments | Code | Complexity |
 |---|---|---|---|---|---|---|
 | Go | 34 | 2,212 | 240 | 309 | 1,663 | 359 |
-| Markdown | 3 | 716 | 159 | 0 | 557 | 0 |
-| Shell | 2 | 74 | 9 | 19 | 46 | 10 |
+| Markdown | 3 | 737 | 165 | 0 | 572 | 0 |
+| Shell | 3 | 101 | 9 | 22 | 70 | 14 |
 | JSON | 1 | 7 | 0 | 0 | 7 | 0 |
-| **Total** | **40** | **3,009** | **408** | **328** | **2,273** | **369** |
+| **Total** | **41** | **3,057** | **414** | **331** | **2,312** | **373** |
 
-- **Estimated Cost to Develop (organic):** $63,977
-- **Estimated Schedule Effort (organic):** 4.84 months
-- **Estimated People Required (organic):** 1.17
-- **Processed:** 104,240 bytes (0.104 megabytes)
+- **Estimated Cost to Develop (organic):** $65,130
+- **Estimated Schedule Effort (organic):** 4.87 months
+- **Estimated People Required (organic):** 1.19
+- **Processed:** 105,762 bytes (0.106 megabytes)
 
 *Generated with [scc](https://github.com/boyter/scc) on 2026-12-04*
 <!-- scc-end -->

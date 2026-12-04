@@ -11,7 +11,7 @@ import (
 	"github.com/binRick/rbstat/internal/collectors"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 // action is what main should do after parsing: run, or print help/version/list.
 type action int
