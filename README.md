@@ -104,7 +104,7 @@ load):
 
 ## macOS metrics
 
-All stat flags retain the same column layout. CPU counters come from Mach;
+Supported stat groups retain the same column layout. CPU counters come from Mach;
 memory, swap, paging, load, and uptime use Mach/sysctl; disk throughput and IOPS
 use IOKit; network bytes use 64-bit routing-interface counters (excluding
 loopback). Collection needs no root privileges or external commands. Terminal
@@ -113,8 +113,9 @@ colors and repeated headers work on macOS too.
 Some metrics differ from Linux:
 
 - CPU `wai` and `stl` are zero because macOS does not report those CPU states.
-- System `int` and `csw` (`-y`, also in the default view) show `n/a` because
-  macOS has no public equivalent for these system-wide counters.
+- The unsupported system `int`/`csw` group is omitted, including when `-y`
+  is part of a flag cluster. The macOS default and `-a` use `-cdng`. Selecting
+  only `-y` reports that no supported stats were selected.
 - Memory `free` is Mach free memory, `cach` is file-backed pages, and `used`
   is total minus free and cache (including wired and compressed memory).
   `buf` is zero; macOS does not provide a separate Linux-style buffer gauge.
@@ -164,16 +165,16 @@ values. See [`SPEC.md`](SPEC.md) for the full design.
 
 | Language | Files | Lines | Blanks | Comments | Code | Complexity |
 |---|---|---|---|---|---|---|
-| Go | 34 | 2,179 | 238 | 309 | 1,632 | 345 |
-| Markdown | 3 | 715 | 159 | 0 | 556 | 0 |
+| Go | 34 | 2,212 | 240 | 309 | 1,663 | 359 |
+| Markdown | 3 | 716 | 159 | 0 | 557 | 0 |
 | Shell | 2 | 74 | 9 | 19 | 46 | 10 |
 | JSON | 1 | 7 | 0 | 0 | 7 | 0 |
-| **Total** | **40** | **2,975** | **406** | **328** | **2,241** | **355** |
+| **Total** | **40** | **3,009** | **408** | **328** | **2,273** | **369** |
 
-- **Estimated Cost to Develop (organic):** $63,031
-- **Estimated Schedule Effort (organic):** 4.81 months
-- **Estimated People Required (organic):** 1.16
-- **Processed:** 103,312 bytes (0.103 megabytes)
+- **Estimated Cost to Develop (organic):** $63,977
+- **Estimated Schedule Effort (organic):** 4.84 months
+- **Estimated People Required (organic):** 1.17
+- **Processed:** 104,240 bytes (0.104 megabytes)
 
 *Generated with [scc](https://github.com/boyter/scc) on 2026-12-04*
 <!-- scc-end -->

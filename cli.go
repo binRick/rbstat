@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -25,7 +26,7 @@ const (
 type config struct {
 	cols         []collect.Collector
 	delay        time.Duration
-	count        int  // 0 == run forever
+	count        int // 0 == run forever
 	nocolor      bool
 	noheaders    bool
 	usingDefault bool // true when no stats were chosen and -cdngy was applied
@@ -171,7 +172,12 @@ func parseArgs(args []string) (*config, action, error) {
 		names = append(names, defaultSet...)
 	}
 	for _, n := range names {
-		cfg.cols = append(cfg.cols, newByName(n))
+		if statSupported(n) {
+			cfg.cols = append(cfg.cols, newByName(n))
+		}
+	}
+	if len(cfg.cols) == 0 {
+		return nil, actionRun, fmt.Errorf("no supported stats selected on %s", runtime.GOOS)
 	}
 	return cfg, actionRun, nil
 }
@@ -192,8 +198,19 @@ func isNumber(s string) bool {
 	return err == nil
 }
 
+func statSupported(name string) bool {
+	return runtime.GOOS != "darwin" || name != "sys"
+}
+
+func defaultFlags() string {
+	if runtime.GOOS == "darwin" {
+		return "-cdng"
+	}
+	return "-cdngy"
+}
+
 func printHelp() {
-	fmt.Print(`Usage: rbstat [-cdngymslrt] [options] [delay [count]]
+	help := `Usage: rbstat [-cdngymslrt] [options] [delay [count]]
 
 A Go clone of the classic dstat resource monitor for Linux and macOS.
 
@@ -202,7 +219,7 @@ Stat flags (default: -cdngy):
   -d, --disk    disk throughput (read/writ)
   -n, --net     network throughput (recv/send)
   -g, --page    paging: pages swapped in/out (in/out)
-  -y, --sys     system: interrupts and context switches (int/csw)
+  -y, --sys     system: interrupts and context switches (int/csw; Linux only)
   -m, --mem     memory usage (used/free/buf/cach)
   -s, --swap    swap usage (used/free)
   -l, --load    load average (1m/5m/15m)
@@ -221,5 +238,6 @@ Options:
 Arguments:
   delay   seconds between updates (default 1)
   count   number of updates, 0 for unlimited (default 0)
-`)
+`
+	fmt.Print(strings.ReplaceAll(help, "-cdngy", defaultFlags()))
 }

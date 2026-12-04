@@ -19,7 +19,7 @@ required. No third-party Go modules are needed.
 Keep Linux parsers in `internal/collect/procfs.go`, `/proc` readers in
 `read_other.go`, and macOS readers in `read_darwin.go`. macOS does not expose
 CPU wait/steal states (shown as zero) or public system interrupt/context-switch
-counters (shown as `n/a`). See README for memory semantics.
+counters (the unsupported system group is omitted). See README for memory semantics.
 
 ## The reference: pcp-dstat on tea
 

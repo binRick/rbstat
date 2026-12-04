@@ -22,12 +22,14 @@ func main() {
 		return
 	case actionList:
 		for _, n := range allNames {
-			fmt.Println(n)
+			if statSupported(n) {
+				fmt.Println(n)
+			}
 		}
 		return
 	}
 	if cfg.usingDefault {
-		fmt.Fprintln(os.Stderr, "You did not select any stats, using -cdngy by default.")
+		fmt.Fprintf(os.Stderr, "You did not select any stats, using %s by default.\n", defaultFlags())
 	}
 	if err := run(cfg); err != nil {
 		fmt.Fprintln(os.Stderr, "rbstat:", err)
